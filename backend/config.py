@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -12,15 +13,18 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 
+def _default_database_url() -> str:
+    if os.getenv("VERCEL"):
+        return f"sqlite:///{(Path(tempfile.gettempdir()) / 'agentshield.db').as_posix()}"
+    return f"sqlite:///{(PROJECT_ROOT / 'agentshield.db').as_posix()}"
+
+
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "AGENTSHIELD 2.0"
     team: str = "SYNAPTIX"
     institution: str = "Easwari Engineering College"
-    database_url: str = os.getenv(
-        "DATABASE_URL",
-        f"sqlite:///{(PROJECT_ROOT / 'agentshield.db').as_posix()}",
-    )
+    database_url: str = os.getenv("DATABASE_URL") or _default_database_url()
     # AI integration mode: "simulation" (default, zero keys), "ollama", or "external"
     llm_mode: str = os.getenv("LLM_MODE", "simulation").lower()
     ollama_base_url: str = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")

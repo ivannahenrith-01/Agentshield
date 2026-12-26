@@ -26,12 +26,17 @@ export function createStateWebSocket(
   const url = `${proto}//${window.location.host}/ws`;
   let ws: WebSocket | null = null;
   let closed = false;
+  let everConnected = false;
+  let attempts = 0;
   let retryTimer: number | undefined;
 
   function connect() {
     if (closed) return;
+    attempts += 1;
     ws = new WebSocket(url);
     ws.onopen = () => {
+      everConnected = true;
+      attempts = 0;
       onStatusChange?.(true);
     };
     ws.onmessage = (evt) => {
@@ -46,7 +51,8 @@ export function createStateWebSocket(
     };
     ws.onclose = () => {
       onStatusChange?.(false);
-      if (!closed) {
+      // Stop retrying on serverless hosts (e.g. Vercel) where /ws is unavailable
+      if (!closed && (everConnected || attempts < 2)) {
         retryTimer = window.setTimeout(connect, 2500);
       }
     };

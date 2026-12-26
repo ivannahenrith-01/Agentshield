@@ -17,7 +17,7 @@ from .audit import AuditLogger
 from .benchmark import run_benchmark
 from .config import settings
 from .containment import ContainmentEngine
-from .database import AuditLogModel, DatabaseManager, GatewayEventModel
+from .database import AgentSessionModel, AuditLogModel, DatabaseManager, GatewayEventModel
 from .decoy_engine import DecoyEngine
 from .gateway import SecurityGateway
 from .llm_provider import LLMProvider
@@ -205,7 +205,10 @@ app.add_middleware(
 
 
 def get_db():
-    yield from db_manager.get_db()
+    for db in db_manager.get_db():
+        if db.query(AgentSessionModel.session_id).first() is None:
+            bootstrap_demo(db, reset=False)
+        yield db
 
 
 @app.websocket("/ws")

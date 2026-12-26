@@ -1,3 +1,4 @@
-# Optional heavy dependencies for full embedding + PostgreSQL production deployment
+# Optional heavy dependencies for local/VM ML + PostgreSQL deployment (excluded from root requirements.txt to stay under Vercel's 250 MB serverless bundle limit)
+scikit-learn>=1.4.0
 sentence-transformers>=3.0.0
 psycopg2-binary>=2.9.9
